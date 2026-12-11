@@ -3641,8 +3641,10 @@ type VulnAdvisoryVerdict struct {
 	// `conditions_not_met`, `conditions_not_met_partial_card`,
 	// `partial_card`, `dependency_not_entered`, `unresolved_targets`,
 	// `no_target_resolved`, `lenient_target_resolution`,
-	// `affected_range_unknown`, `dependency_without_graph`, or one of
-	// the stitch's (`ambiguous_dispatch`, `search_capped`, ...).
+	// `affected_range_unknown`, `dependency_without_graph`,
+	// `graph_stale` (the dependency's stored graph is older than the
+	// deployment's `min_graph_algo`; the dependency is `NO_INFO`), or
+	// one of the stitch's (`ambiguous_dispatch`, `search_capped`, ...).
 	Reason   *string `json:"reason,omitempty"`
 	Severity *string `json:"severity,omitempty"`
 	Targets  *[]struct {

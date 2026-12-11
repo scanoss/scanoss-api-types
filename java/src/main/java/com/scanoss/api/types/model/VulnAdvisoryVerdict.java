@@ -387,7 +387,7 @@ public class VulnAdvisoryVerdict {
   }
 
   /**
-   * Why the verdict is not plain: &#x60;no_card&#x60;, &#x60;no_sink&#x60;, &#x60;conditions_not_met&#x60;, &#x60;conditions_not_met_partial_card&#x60;, &#x60;partial_card&#x60;, &#x60;dependency_not_entered&#x60;, &#x60;unresolved_targets&#x60;, &#x60;no_target_resolved&#x60;, &#x60;lenient_target_resolution&#x60;, &#x60;affected_range_unknown&#x60;, &#x60;dependency_without_graph&#x60;, or one of the stitch&#39;s (&#x60;ambiguous_dispatch&#x60;, &#x60;search_capped&#x60;, ...). 
+   * Why the verdict is not plain: &#x60;no_card&#x60;, &#x60;no_sink&#x60;, &#x60;conditions_not_met&#x60;, &#x60;conditions_not_met_partial_card&#x60;, &#x60;partial_card&#x60;, &#x60;dependency_not_entered&#x60;, &#x60;unresolved_targets&#x60;, &#x60;no_target_resolved&#x60;, &#x60;lenient_target_resolution&#x60;, &#x60;affected_range_unknown&#x60;, &#x60;dependency_without_graph&#x60;, &#x60;graph_stale&#x60; (the dependency&#39;s stored graph is older than the deployment&#39;s &#x60;min_graph_algo&#x60;; the dependency is &#x60;NO_INFO&#x60;), or one of the stitch&#39;s (&#x60;ambiguous_dispatch&#x60;, &#x60;search_capped&#x60;, ...). 
    * @return reason
    */
   @javax.annotation.Nullable
