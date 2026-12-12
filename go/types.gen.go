@@ -1994,9 +1994,9 @@ type CryptoAsset struct {
 	//   of the dependency whose mine-time entry-point index lists the
 	//   finding, but no route of calls to the finding exists in the
 	//   stitch.
-	// * `dependency_without_graph` — every dependency path from the
-	//   project to this dependency crosses a pinned dependency with no
-	//   stored graph, whose calls are not in the graph.
+	// * `dependency_without_graph` — a missing graph on a dependency
+	//   path could hide a call to this finding, even if another path
+	//   is complete.
 	// * `dependency_graph_outdated` — the dependency's own stored graph
 	//   was mined before crypto-finder 1.0 and no route to the finding
 	//   was found in it. Such a graph can miss the links the stitch
@@ -2093,9 +2093,9 @@ type CryptoAssetReachability string
 //     of the dependency whose mine-time entry-point index lists the
 //     finding, but no route of calls to the finding exists in the
 //     stitch.
-//   - `dependency_without_graph` — every dependency path from the
-//     project to this dependency crosses a pinned dependency with no
-//     stored graph, whose calls are not in the graph.
+//   - `dependency_without_graph` — a missing graph on a dependency
+//     path could hide a call to this finding, even if another path
+//     is complete.
 //   - `dependency_graph_outdated` — the dependency's own stored graph
 //     was mined before crypto-finder 1.0 and no route to the finding
 //     was found in it. Such a graph can miss the links the stitch
@@ -3639,7 +3639,8 @@ type VulnAdvisoryVerdict struct {
 	// `conditions_not_met`, `conditions_not_met_partial_card`,
 	// `partial_card`, `dependency_not_entered`, `unresolved_targets`,
 	// `no_target_resolved`, `lenient_target_resolution`,
-	// `affected_range_unknown`, `dependency_without_graph`,
+	// `affected_range_unknown`, `dependency_without_graph` (the dependency
+	// lacks a usable graph or a missing caller graph could hide a path),
 	// `graph_stale` (the dependency's stored graph is older than the
 	// deployment's `min_graph_algo`; the dependency is `NO_INFO`), or
 	// one of the stitch's (`ambiguous_dispatch`, `search_capped`, ...).
