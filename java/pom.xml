@@ -165,7 +165,12 @@
                         <configuration>
                             <publishingServerId>central</publishingServerId>
                             <autoPublish>true</autoPublish>
-                            <waitUntil>published</waitUntil>
+                            <!-- Return once Central has validated the bundle: with autoPublish
+                                 it then publishes on its own. Waiting for "published" timed out
+                                 after the default 30 min on v0.70.0 and left the tag red although
+                                 the version was published. waitMaxTime is in seconds. -->
+                            <waitUntil>validated</waitUntil>
+                            <waitMaxTime>3600</waitMaxTime>
                         </configuration>
                     </plugin>
                 </plugins>

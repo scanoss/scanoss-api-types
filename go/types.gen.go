@@ -906,10 +906,8 @@ type BinaryComponent struct {
 	Evidence BinaryEvidence `json:"evidence"`
 	Purl     string         `json:"purl"`
 
-	// Version Set when the evidence separates one release from the other
-	// releases of the purl it saw, or the binary prints it. Omitted when
-	// the evidence's holders include only one release of the purl:
-	// that release is then a candidate in `versions`.
+	// Version Set only when component-specific printed versions confirm the
+	// sole candidate and the string and table score reaches the threshold.
 	Version *string `json:"version,omitempty"`
 
 	// Versions One release when the evidence separates it, the candidate

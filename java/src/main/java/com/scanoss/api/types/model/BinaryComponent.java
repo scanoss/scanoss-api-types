@@ -161,7 +161,7 @@ public class BinaryComponent {
   }
 
   /**
-   * Set when the evidence separates one release from the other releases of the purl it saw, or the binary prints it. Omitted when the evidence&#39;s holders include only one release of the purl: that release is then a candidate in &#x60;versions&#x60;. 
+   * Set only when component-specific printed versions confirm the sole candidate and the string and table score reaches the threshold.
    * @return version
    */
   @javax.annotation.Nullable
