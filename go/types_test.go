@@ -50,3 +50,20 @@ func TestCryptoMetadataRoundTrip(t *testing.T) {
 		t.Fatal("unknown metadata key was lost on round trip")
 	}
 }
+
+func TestDeclaredExpressionSurvivesSDKRoundTrip(t *testing.T) {
+	const expr = "(MIT OR Apache-2.0) AND Unicode-3.0"
+	for _, model := range []any{&ComponentLicenseInfo{}, &LicenseEvidenceItem{}, &EvidenceLicenses{}} {
+		if err := json.Unmarshal([]byte(`{"declared_expression":"(MIT OR Apache-2.0) AND Unicode-3.0"}`), model); err != nil {
+			t.Fatal(err)
+		}
+		encoded, err := json.Marshal(model)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var fields map[string]any
+		if err := json.Unmarshal(encoded, &fields); err != nil || fields["declared_expression"] != expr {
+			t.Fatalf("%T lost declaration: %s (%v)", model, encoded, err)
+		}
+	}
+}

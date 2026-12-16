@@ -69,6 +69,11 @@ public class ComponentLicenseInfo {
   @javax.annotation.Nullable
   private String version;
 
+  public static final String SERIALIZED_NAME_DECLARED_EXPRESSION = "declared_expression";
+  @SerializedName(SERIALIZED_NAME_DECLARED_EXPRESSION)
+  @javax.annotation.Nullable
+  private String declaredExpression;
+
   public static final String SERIALIZED_NAME_STATEMENT = "statement";
   @SerializedName(SERIALIZED_NAME_STATEMENT)
   @javax.annotation.Nullable
@@ -154,13 +159,32 @@ public class ComponentLicenseInfo {
   }
 
 
+  public ComponentLicenseInfo declaredExpression(@javax.annotation.Nullable String declaredExpression) {
+    this.declaredExpression = declaredExpression;
+    return this;
+  }
+
+  /**
+   * Original unambiguous source-0 catalogue expression for the resolved version, including operators and parentheses. Omitted when unavailable.
+   * @return declaredExpression
+   */
+  @javax.annotation.Nullable
+  public String getDeclaredExpression() {
+    return declaredExpression;
+  }
+
+  public void setDeclaredExpression(@javax.annotation.Nullable String declaredExpression) {
+    this.declaredExpression = declaredExpression;
+  }
+
+
   public ComponentLicenseInfo statement(@javax.annotation.Nullable String statement) {
     this.statement = statement;
     return this;
   }
 
   /**
-   * License IDs joined with \&quot; AND \&quot;.
+   * Original declared expression when available, otherwise a single resolved ID. Omitted when the relationship between IDs is unknown.
    * @return statement
    */
   @javax.annotation.Nullable
@@ -314,6 +338,7 @@ public class ComponentLicenseInfo {
     return Objects.equals(this.purl, componentLicenseInfo.purl) &&
         Objects.equals(this.requirement, componentLicenseInfo.requirement) &&
         Objects.equals(this.version, componentLicenseInfo.version) &&
+        Objects.equals(this.declaredExpression, componentLicenseInfo.declaredExpression) &&
         Objects.equals(this.statement, componentLicenseInfo.statement) &&
         Objects.equals(this.licenses, componentLicenseInfo.licenses) &&
         Objects.equals(this.url, componentLicenseInfo.url) &&
@@ -324,7 +349,7 @@ public class ComponentLicenseInfo {
 
   @Override
   public int hashCode() {
-    return Objects.hash(purl, requirement, version, statement, licenses, url, infoMessage, infoCode, additionalProperties);
+    return Objects.hash(purl, requirement, version, declaredExpression, statement, licenses, url, infoMessage, infoCode, additionalProperties);
   }
 
   @Override
@@ -334,6 +359,7 @@ public class ComponentLicenseInfo {
     sb.append("    purl: ").append(toIndentedString(purl)).append("\n");
     sb.append("    requirement: ").append(toIndentedString(requirement)).append("\n");
     sb.append("    version: ").append(toIndentedString(version)).append("\n");
+    sb.append("    declaredExpression: ").append(toIndentedString(declaredExpression)).append("\n");
     sb.append("    statement: ").append(toIndentedString(statement)).append("\n");
     sb.append("    licenses: ").append(toIndentedString(licenses)).append("\n");
     sb.append("    url: ").append(toIndentedString(url)).append("\n");
@@ -358,7 +384,7 @@ public class ComponentLicenseInfo {
 
   static {
     // a set of all properties/fields (JSON key names)
-    openapiFields = new HashSet<String>(Arrays.asList("purl", "requirement", "version", "statement", "licenses", "url", "info_message", "info_code"));
+    openapiFields = new HashSet<String>(Arrays.asList("purl", "requirement", "version", "declared_expression", "statement", "licenses", "url", "info_message", "info_code"));
 
     // a set of required properties/fields (JSON key names)
     openapiRequiredFields = new HashSet<String>(0);
@@ -385,6 +411,9 @@ public class ComponentLicenseInfo {
       }
       if ((jsonObj.get("version") != null && !jsonObj.get("version").isJsonNull()) && !jsonObj.get("version").isJsonPrimitive()) {
         throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "Expected the field `version` to be a primitive type in the JSON string but got `%s`", jsonObj.get("version").toString()));
+      }
+      if ((jsonObj.get("declared_expression") != null && !jsonObj.get("declared_expression").isJsonNull()) && !jsonObj.get("declared_expression").isJsonPrimitive()) {
+        throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "Expected the field `declared_expression` to be a primitive type in the JSON string but got `%s`", jsonObj.get("declared_expression").toString()));
       }
       if ((jsonObj.get("statement") != null && !jsonObj.get("statement").isJsonNull()) && !jsonObj.get("statement").isJsonPrimitive()) {
         throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "Expected the field `statement` to be a primitive type in the JSON string but got `%s`", jsonObj.get("statement").toString()));

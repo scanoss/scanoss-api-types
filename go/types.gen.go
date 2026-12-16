@@ -1309,6 +1309,31 @@ type ComponentData struct {
 // Fallbacks pair with `fallback: true`; the block stays `READY`.
 type ComponentDataMethod string
 
+// ComponentEvidenceItem defines model for ComponentEvidenceItem.
+type ComponentEvidenceItem struct {
+	AttributionFiles *[]EvidenceAttribFile `json:"attribution_files,omitempty"`
+	Copyrights       *[]EvidenceCopyright  `json:"copyrights,omitempty"`
+
+	// InfoCode Per-item resolution outcome. `REQUIREMENT_NOT_MET` is informational
+	// (a nearest-version was substituted); the others mark failures.
+	InfoCode    *InfoCode `json:"info_code,omitempty"`
+	InfoMessage *string   `json:"info_message,omitempty"`
+
+	// Licenses Declared (serving catalogue) and observed (normalized store) licenses.
+	Licenses    EvidenceLicenses `json:"licenses"`
+	Purl        string           `json:"purl"`
+	Requirement *string          `json:"requirement,omitempty"`
+
+	// Version Concrete version resolved from `requirement`.
+	Version *string `json:"version,omitempty"`
+}
+
+// ComponentEvidenceResponse defines model for ComponentEvidenceResponse.
+type ComponentEvidenceResponse struct {
+	Components []ComponentEvidenceItem `json:"components"`
+	Status     BatchStatus             `json:"status"`
+}
+
 // ComponentHealth Status of one dependency in the readiness response.
 type ComponentHealth struct {
 	// Detail Error message or extra context (present on error / when relevant).
@@ -1348,13 +1373,15 @@ type ComponentHintsInRange struct {
 // `REQUIREMENT_NOT_MET`, `VERSION_NOT_FOUND`, `NO_INFO` (absent on an exact
 // match).
 type ComponentLicenseInfo struct {
-	InfoCode    *string        `json:"info_code,omitempty"`
-	InfoMessage *string        `json:"info_message,omitempty"`
-	Licenses    *[]LicenseInfo `json:"licenses,omitempty"`
-	Purl        *string        `json:"purl,omitempty"`
-	Requirement *string        `json:"requirement,omitempty"`
+	// DeclaredExpression Original unambiguous source-0 catalogue expression for the resolved version, including operators and parentheses. Omitted when unavailable.
+	DeclaredExpression *string        `json:"declared_expression,omitempty"`
+	InfoCode           *string        `json:"info_code,omitempty"`
+	InfoMessage        *string        `json:"info_message,omitempty"`
+	Licenses           *[]LicenseInfo `json:"licenses,omitempty"`
+	Purl               *string        `json:"purl,omitempty"`
+	Requirement        *string        `json:"requirement,omitempty"`
 
-	// Statement License IDs joined with " AND ".
+	// Statement Original declared expression when available, otherwise a single resolved ID. Omitted when the relationship between IDs is unknown.
 	Statement *string `json:"statement,omitempty"`
 	Url       *string `json:"url,omitempty"`
 	Version   *string `json:"version,omitempty"`
@@ -2301,6 +2328,11 @@ type DataFlowSource struct {
 // DataFlowSourceType defines model for DataFlowSource.Type.
 type DataFlowSourceType string
 
+// DeclaredLicense defines model for DeclaredLicense.
+type DeclaredLicense struct {
+	LicenseId string `json:"license_id"`
+}
+
 // DepTreeReachabilityRequest Request body for dep-tree reachability. There is no `root` field —
 // the dependency tree IS the unit. Supply the flat list of dependencies
 // to stitch; no application identity is required.
@@ -2528,6 +2560,68 @@ type ErrorBody struct {
 // ErrorBodyStatus defines model for ErrorBody.Status.
 type ErrorBodyStatus string
 
+// EvidenceAttribFile defines model for EvidenceAttribFile.
+type EvidenceAttribFile struct {
+	// AttributionUrl URL to the full content of the attribution file.
+	AttributionUrl *string `json:"attribution_url,omitempty"`
+	File           string  `json:"file"`
+
+	// FileId 16-hex (64-bit) content hash of the attribution file.
+	FileId string `json:"file_id"`
+
+	// Kind Attribution file category (e.g. LICENSE, NOTICE, OTHERS).
+	Kind *string `json:"kind,omitempty"`
+
+	// Licenses SPDX license ids detected on the attribution file (possibly empty).
+	Licenses []string `json:"licenses"`
+}
+
+// EvidenceCopyright defines model for EvidenceCopyright.
+type EvidenceCopyright struct {
+	// Copyright Detected copyright statement (verbatim).
+	Copyright string `json:"copyright"`
+
+	// FileUrl URL to the fragment backing the representative sample.
+	FileUrl *string `json:"file_url,omitempty"`
+
+	// Holder Holder parsed out of the statement.
+	Holder *string `json:"holder,omitempty"`
+
+	// Sample A single representative detection — a content file_id and byte range.
+	Sample *EvidenceSample `json:"sample,omitempty"`
+
+	// Source Origin/category of the evidence. Today only `header_declared`,
+	// `notice_declared` and `metadata_declared` are emitted (derived from
+	// the file path); `spdx_tag` and `project_declared` are reserved for a
+	// richer signal.
+	Source *SourceEnum `json:"source,omitempty"`
+}
+
+// EvidenceLicenses Declared (serving catalogue) and observed (normalized store) licenses.
+type EvidenceLicenses struct {
+	Declared *[]DeclaredLicense `json:"declared,omitempty"`
+
+	// DeclaredExpression Original unambiguous source-0 catalogue expression for the resolved version, including operators and parentheses. Omitted when unavailable.
+	DeclaredExpression *string                    `json:"declared_expression,omitempty"`
+	Observed           *[]EvidenceObservedLicense `json:"observed,omitempty"`
+}
+
+// EvidenceObservedLicense defines model for EvidenceObservedLicense.
+type EvidenceObservedLicense struct {
+	// FileUrl URL to the fragment backing the representative sample.
+	FileUrl   *string `json:"file_url,omitempty"`
+	LicenseId string  `json:"license_id"`
+
+	// Sample A single representative detection — a content file_id and byte range.
+	Sample *EvidenceSample `json:"sample,omitempty"`
+
+	// Source Origin/category of the evidence. Today only `header_declared`,
+	// `notice_declared` and `metadata_declared` are emitted (derived from
+	// the file path); `spdx_tag` and `project_declared` are reserved for a
+	// richer signal.
+	Source *SourceEnum `json:"source,omitempty"`
+}
+
 // EvidenceRange Line range or byte range of the evidence, depending on the server's
 // license-hints backend: 1-based inclusive **line numbers** with the
 // default `postgres` backend, or **byte offsets** with the `ldb` backend.
@@ -2545,6 +2639,18 @@ type EvidenceRange struct {
 	EvidenceUrl *string `json:"evidence_url,omitempty"`
 
 	// Start Inclusive start (line or byte offset); 0 means whole-file evidence
+	Start int `json:"start"`
+}
+
+// EvidenceSample A single representative detection — a content file_id and byte range.
+type EvidenceSample struct {
+	// End Inclusive end byte offset; 0 means whole-file evidence.
+	End int `json:"end"`
+
+	// FileId 16-hex (64-bit) content hash; the id of the backing content fragment.
+	FileId string `json:"file_id"`
+
+	// Start Inclusive start byte offset; 0 means whole-file evidence.
 	Start int `json:"start"`
 }
 
@@ -2810,7 +2916,12 @@ type LicenseEvidenceFile struct {
 
 // LicenseEvidenceItem defines model for LicenseEvidenceItem.
 type LicenseEvidenceItem struct {
-	Files *[]LicenseEvidenceFile `json:"files,omitempty"`
+	// DeclaredExpression Original unambiguous source-0 catalogue expression for the resolved version, including operators and parentheses. Omitted when unavailable.
+	DeclaredExpression *string `json:"declared_expression,omitempty"`
+
+	// DeclaredLicense Requested component declaration or a single normalized ID. Omitted for a flattened list without a known expression.
+	DeclaredLicense *string                `json:"declared_license,omitempty"`
+	Files           *[]LicenseEvidenceFile `json:"files,omitempty"`
 
 	// InfoCode Per-item resolution outcome. `REQUIREMENT_NOT_MET` is informational
 	// (a nearest-version was substituted); the others mark failures.
@@ -4491,6 +4602,9 @@ type PostScanDirectMultipartBody struct {
 
 // PostBinariesIdentifyJSONRequestBody defines body for PostBinariesIdentify for application/json ContentType.
 type PostBinariesIdentifyJSONRequestBody = BinariesIdentifyRequest
+
+// PostComponentEvidenceJSONRequestBody defines body for PostComponentEvidence for application/json ContentType.
+type PostComponentEvidenceJSONRequestBody = BatchRequest
 
 // PostComponentsReleasesJSONRequestBody defines body for PostComponentsReleases for application/json ContentType.
 type PostComponentsReleasesJSONRequestBody = BatchRequest

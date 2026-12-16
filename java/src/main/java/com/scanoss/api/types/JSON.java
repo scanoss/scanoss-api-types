@@ -132,6 +132,8 @@ public class JSON {
         gsonBuilder.registerTypeAdapterFactory(new com.scanoss.api.types.model.ComponentAlgorithmsInRange.CustomTypeAdapterFactory());
         gsonBuilder.registerTypeAdapterFactory(new com.scanoss.api.types.model.ComponentCpesInfo.CustomTypeAdapterFactory());
         gsonBuilder.registerTypeAdapterFactory(new com.scanoss.api.types.model.ComponentData.CustomTypeAdapterFactory());
+        gsonBuilder.registerTypeAdapterFactory(new com.scanoss.api.types.model.ComponentEvidenceItem.CustomTypeAdapterFactory());
+        gsonBuilder.registerTypeAdapterFactory(new com.scanoss.api.types.model.ComponentEvidenceResponse.CustomTypeAdapterFactory());
         gsonBuilder.registerTypeAdapterFactory(new com.scanoss.api.types.model.ComponentHealth.CustomTypeAdapterFactory());
         gsonBuilder.registerTypeAdapterFactory(new com.scanoss.api.types.model.ComponentHints.CustomTypeAdapterFactory());
         gsonBuilder.registerTypeAdapterFactory(new com.scanoss.api.types.model.ComponentHintsInRange.CustomTypeAdapterFactory());
@@ -182,6 +184,7 @@ public class JSON {
         gsonBuilder.registerTypeAdapterFactory(new com.scanoss.api.types.model.CryptoVersionsInRangeResponse.CustomTypeAdapterFactory());
         gsonBuilder.registerTypeAdapterFactory(new com.scanoss.api.types.model.DataAsOf.CustomTypeAdapterFactory());
         gsonBuilder.registerTypeAdapterFactory(new com.scanoss.api.types.model.DataFlowSource.CustomTypeAdapterFactory());
+        gsonBuilder.registerTypeAdapterFactory(new com.scanoss.api.types.model.DeclaredLicense.CustomTypeAdapterFactory());
         gsonBuilder.registerTypeAdapterFactory(new com.scanoss.api.types.model.DepTreeReachabilityRequest.CustomTypeAdapterFactory());
         gsonBuilder.registerTypeAdapterFactory(new com.scanoss.api.types.model.DepTreeReachabilityResponse.CustomTypeAdapterFactory());
         gsonBuilder.registerTypeAdapterFactory(new com.scanoss.api.types.model.DepTreeReachabilityResponseMissingComponentsInner.CustomTypeAdapterFactory());
@@ -192,7 +195,12 @@ public class JSON {
         gsonBuilder.registerTypeAdapterFactory(new com.scanoss.api.types.model.EPSS.CustomTypeAdapterFactory());
         gsonBuilder.registerTypeAdapterFactory(new com.scanoss.api.types.model.ErrorBody.CustomTypeAdapterFactory());
         gsonBuilder.registerTypeAdapterFactory(new com.scanoss.api.types.model.ErrorBodyError.CustomTypeAdapterFactory());
+        gsonBuilder.registerTypeAdapterFactory(new com.scanoss.api.types.model.EvidenceAttribFile.CustomTypeAdapterFactory());
+        gsonBuilder.registerTypeAdapterFactory(new com.scanoss.api.types.model.EvidenceCopyright.CustomTypeAdapterFactory());
+        gsonBuilder.registerTypeAdapterFactory(new com.scanoss.api.types.model.EvidenceLicenses.CustomTypeAdapterFactory());
+        gsonBuilder.registerTypeAdapterFactory(new com.scanoss.api.types.model.EvidenceObservedLicense.CustomTypeAdapterFactory());
         gsonBuilder.registerTypeAdapterFactory(new com.scanoss.api.types.model.EvidenceRange.CustomTypeAdapterFactory());
+        gsonBuilder.registerTypeAdapterFactory(new com.scanoss.api.types.model.EvidenceSample.CustomTypeAdapterFactory());
         gsonBuilder.registerTypeAdapterFactory(new com.scanoss.api.types.model.FileResult.CustomTypeAdapterFactory());
         gsonBuilder.registerTypeAdapterFactory(new com.scanoss.api.types.model.Finding.CustomTypeAdapterFactory());
         gsonBuilder.registerTypeAdapterFactory(new com.scanoss.api.types.model.ForwardAmbiguousCall.CustomTypeAdapterFactory());

@@ -70,6 +70,16 @@ public class LicenseEvidenceItem {
   @javax.annotation.Nullable
   private String requirement;
 
+  public static final String SERIALIZED_NAME_DECLARED_LICENSE = "declared_license";
+  @SerializedName(SERIALIZED_NAME_DECLARED_LICENSE)
+  @javax.annotation.Nullable
+  private String declaredLicense;
+
+  public static final String SERIALIZED_NAME_DECLARED_EXPRESSION = "declared_expression";
+  @SerializedName(SERIALIZED_NAME_DECLARED_EXPRESSION)
+  @javax.annotation.Nullable
+  private String declaredExpression;
+
   public static final String SERIALIZED_NAME_FILES = "files";
   @SerializedName(SERIALIZED_NAME_FILES)
   @javax.annotation.Nullable
@@ -147,6 +157,44 @@ public class LicenseEvidenceItem {
 
   public void setRequirement(@javax.annotation.Nullable String requirement) {
     this.requirement = requirement;
+  }
+
+
+  public LicenseEvidenceItem declaredLicense(@javax.annotation.Nullable String declaredLicense) {
+    this.declaredLicense = declaredLicense;
+    return this;
+  }
+
+  /**
+   * Requested component declaration or a single normalized ID. Omitted for a flattened list without a known expression.
+   * @return declaredLicense
+   */
+  @javax.annotation.Nullable
+  public String getDeclaredLicense() {
+    return declaredLicense;
+  }
+
+  public void setDeclaredLicense(@javax.annotation.Nullable String declaredLicense) {
+    this.declaredLicense = declaredLicense;
+  }
+
+
+  public LicenseEvidenceItem declaredExpression(@javax.annotation.Nullable String declaredExpression) {
+    this.declaredExpression = declaredExpression;
+    return this;
+  }
+
+  /**
+   * Original unambiguous source-0 catalogue expression for the resolved version, including operators and parentheses. Omitted when unavailable.
+   * @return declaredExpression
+   */
+  @javax.annotation.Nullable
+  public String getDeclaredExpression() {
+    return declaredExpression;
+  }
+
+  public void setDeclaredExpression(@javax.annotation.Nullable String declaredExpression) {
+    this.declaredExpression = declaredExpression;
   }
 
 
@@ -291,6 +339,8 @@ public class LicenseEvidenceItem {
     return Objects.equals(this.purl, licenseEvidenceItem.purl) &&
         Objects.equals(this.version, licenseEvidenceItem.version) &&
         Objects.equals(this.requirement, licenseEvidenceItem.requirement) &&
+        Objects.equals(this.declaredLicense, licenseEvidenceItem.declaredLicense) &&
+        Objects.equals(this.declaredExpression, licenseEvidenceItem.declaredExpression) &&
         Objects.equals(this.files, licenseEvidenceItem.files) &&
         Objects.equals(this.url, licenseEvidenceItem.url) &&
         Objects.equals(this.infoCode, licenseEvidenceItem.infoCode) &&
@@ -300,7 +350,7 @@ public class LicenseEvidenceItem {
 
   @Override
   public int hashCode() {
-    return Objects.hash(purl, version, requirement, files, url, infoCode, infoMessage, additionalProperties);
+    return Objects.hash(purl, version, requirement, declaredLicense, declaredExpression, files, url, infoCode, infoMessage, additionalProperties);
   }
 
   @Override
@@ -310,6 +360,8 @@ public class LicenseEvidenceItem {
     sb.append("    purl: ").append(toIndentedString(purl)).append("\n");
     sb.append("    version: ").append(toIndentedString(version)).append("\n");
     sb.append("    requirement: ").append(toIndentedString(requirement)).append("\n");
+    sb.append("    declaredLicense: ").append(toIndentedString(declaredLicense)).append("\n");
+    sb.append("    declaredExpression: ").append(toIndentedString(declaredExpression)).append("\n");
     sb.append("    files: ").append(toIndentedString(files)).append("\n");
     sb.append("    url: ").append(toIndentedString(url)).append("\n");
     sb.append("    infoCode: ").append(toIndentedString(infoCode)).append("\n");
@@ -333,7 +385,7 @@ public class LicenseEvidenceItem {
 
   static {
     // a set of all properties/fields (JSON key names)
-    openapiFields = new HashSet<String>(Arrays.asList("purl", "version", "requirement", "files", "url", "info_code", "info_message"));
+    openapiFields = new HashSet<String>(Arrays.asList("purl", "version", "requirement", "declared_license", "declared_expression", "files", "url", "info_code", "info_message"));
 
     // a set of required properties/fields (JSON key names)
     openapiRequiredFields = new HashSet<String>(Arrays.asList("purl"));
@@ -367,6 +419,12 @@ public class LicenseEvidenceItem {
       }
       if ((jsonObj.get("requirement") != null && !jsonObj.get("requirement").isJsonNull()) && !jsonObj.get("requirement").isJsonPrimitive()) {
         throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "Expected the field `requirement` to be a primitive type in the JSON string but got `%s`", jsonObj.get("requirement").toString()));
+      }
+      if ((jsonObj.get("declared_license") != null && !jsonObj.get("declared_license").isJsonNull()) && !jsonObj.get("declared_license").isJsonPrimitive()) {
+        throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "Expected the field `declared_license` to be a primitive type in the JSON string but got `%s`", jsonObj.get("declared_license").toString()));
+      }
+      if ((jsonObj.get("declared_expression") != null && !jsonObj.get("declared_expression").isJsonNull()) && !jsonObj.get("declared_expression").isJsonPrimitive()) {
+        throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "Expected the field `declared_expression` to be a primitive type in the JSON string but got `%s`", jsonObj.get("declared_expression").toString()));
       }
       if (jsonObj.get("files") != null && !jsonObj.get("files").isJsonNull()) {
         JsonArray jsonArrayfiles = jsonObj.getAsJsonArray("files");
