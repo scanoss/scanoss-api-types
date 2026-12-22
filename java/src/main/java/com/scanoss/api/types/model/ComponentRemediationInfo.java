@@ -20,6 +20,7 @@ import com.google.gson.annotations.SerializedName;
 import com.google.gson.stream.JsonReader;
 import com.google.gson.stream.JsonWriter;
 import com.scanoss.api.types.model.InfoCode;
+import com.scanoss.api.types.model.ItemStatus;
 import java.io.IOException;
 import java.util.Arrays;
 
@@ -48,7 +49,7 @@ import java.util.Set;
 import com.scanoss.api.types.JSON;
 
 /**
- * One response entry. On a hit it is the request echo (&#x60;purl&#x60;, &#x60;requirement&#x60; as sent, &#x60;version&#x60; as stored) merged with the opaque Remediation Intelligence payload&#39;s top-level keys (shown here as &#x60;additionalProperties&#x60;). On a miss it carries only the echo plus &#x60;info_code&#x60;/&#x60;info_message&#x60;. 
+ * One response entry. On a hit it is the request echo (&#x60;purl&#x60;, &#x60;requirement&#x60; as sent, &#x60;version&#x60; as stored) merged with the opaque Remediation Intelligence payload&#39;s top-level keys (shown here as &#x60;additionalProperties&#x60;). On a miss it carries only the echo plus &#x60;info_code&#x60;/&#x60;info_message&#x60;. Every entry also carries &#x60;status&#x60;.  The echo and status keys (&#x60;purl&#x60;, &#x60;requirement&#x60;, &#x60;version&#x60;, &#x60;info_code&#x60;, &#x60;info_message&#x60;, &#x60;status&#x60;) are reserved: the payload never carries them at its top level. 
  */
 @javax.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.28.0")
 public class ComponentRemediationInfo {
@@ -76,6 +77,11 @@ public class ComponentRemediationInfo {
   @SerializedName(SERIALIZED_NAME_INFO_MESSAGE)
   @javax.annotation.Nullable
   private String infoMessage;
+
+  public static final String SERIALIZED_NAME_STATUS = "status";
+  @SerializedName(SERIALIZED_NAME_STATUS)
+  @javax.annotation.Nullable
+  private ItemStatus status;
 
   public ComponentRemediationInfo() {
   }
@@ -174,6 +180,25 @@ public class ComponentRemediationInfo {
     this.infoMessage = infoMessage;
   }
 
+
+  public ComponentRemediationInfo status(@javax.annotation.Nullable ItemStatus status) {
+    this.status = status;
+    return this;
+  }
+
+  /**
+   * Get status
+   * @return status
+   */
+  @javax.annotation.Nullable
+  public ItemStatus getStatus() {
+    return status;
+  }
+
+  public void setStatus(@javax.annotation.Nullable ItemStatus status) {
+    this.status = status;
+  }
+
   /**
    * A container for additional, undeclared properties.
    * This is a holder for any undeclared properties as specified with
@@ -233,13 +258,14 @@ public class ComponentRemediationInfo {
         Objects.equals(this.requirement, componentRemediationInfo.requirement) &&
         Objects.equals(this.version, componentRemediationInfo.version) &&
         Objects.equals(this.infoCode, componentRemediationInfo.infoCode) &&
-        Objects.equals(this.infoMessage, componentRemediationInfo.infoMessage)&&
+        Objects.equals(this.infoMessage, componentRemediationInfo.infoMessage) &&
+        Objects.equals(this.status, componentRemediationInfo.status)&&
         Objects.equals(this.additionalProperties, componentRemediationInfo.additionalProperties);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(purl, requirement, version, infoCode, infoMessage, additionalProperties);
+    return Objects.hash(purl, requirement, version, infoCode, infoMessage, status, additionalProperties);
   }
 
   @Override
@@ -251,6 +277,7 @@ public class ComponentRemediationInfo {
     sb.append("    version: ").append(toIndentedString(version)).append("\n");
     sb.append("    infoCode: ").append(toIndentedString(infoCode)).append("\n");
     sb.append("    infoMessage: ").append(toIndentedString(infoMessage)).append("\n");
+    sb.append("    status: ").append(toIndentedString(status)).append("\n");
     sb.append("    additionalProperties: ").append(toIndentedString(additionalProperties)).append("\n");
     sb.append("}");
     return sb.toString();
@@ -270,7 +297,7 @@ public class ComponentRemediationInfo {
 
   static {
     // a set of all properties/fields (JSON key names)
-    openapiFields = new HashSet<String>(Arrays.asList("purl", "requirement", "version", "info_code", "info_message"));
+    openapiFields = new HashSet<String>(Arrays.asList("purl", "requirement", "version", "info_code", "info_message", "status"));
 
     // a set of required properties/fields (JSON key names)
     openapiRequiredFields = new HashSet<String>(Arrays.asList("purl"));
@@ -311,6 +338,10 @@ public class ComponentRemediationInfo {
       }
       if ((jsonObj.get("info_message") != null && !jsonObj.get("info_message").isJsonNull()) && !jsonObj.get("info_message").isJsonPrimitive()) {
         throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "Expected the field `info_message` to be a primitive type in the JSON string but got `%s`", jsonObj.get("info_message").toString()));
+      }
+      // validate the optional field `status`
+      if (jsonObj.get("status") != null && !jsonObj.get("status").isJsonNull()) {
+        ItemStatus.validateJsonElement(jsonObj.get("status"));
       }
   }
 

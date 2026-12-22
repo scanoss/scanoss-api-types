@@ -193,6 +193,12 @@ const (
 	InfoCodeWARNING                 InfoCode = "WARNING"
 )
 
+// Defines values for ItemStatusCode.
+const (
+	ItemStatusCodeERROR ItemStatusCode = "ERROR"
+	ItemStatusCodeOK    ItemStatusCode = "OK"
+)
+
 // Defines values for LookupStatusResponseStatus.
 const (
 	LookupStatusResponseStatusFAILED                LookupStatusResponseStatus = "FAILED"
@@ -313,6 +319,13 @@ const (
 	NoticeDeclared   SourceEnum = "notice_declared"
 	ProjectDeclared  SourceEnum = "project_declared"
 	SpdxTag          SourceEnum = "spdx_tag"
+)
+
+// Defines values for StatusDetailSeverity.
+const (
+	StatusDetailSeverityError   StatusDetailSeverity = "error"
+	StatusDetailSeverityInfo    StatusDetailSeverity = "info"
+	StatusDetailSeverityWarning StatusDetailSeverity = "warning"
 )
 
 // Defines values for StatusResponseStatus.
@@ -1587,14 +1600,30 @@ type ComponentReachabilityResponse struct {
 // `requirement` as sent, `version` as stored) merged with the opaque
 // Remediation Intelligence payload's top-level keys (shown here as
 // `additionalProperties`). On a miss it carries only the echo plus
-// `info_code`/`info_message`.
+// `info_code`/`info_message`. Every entry also carries `status`.
+//
+// The echo and status keys (`purl`, `requirement`, `version`,
+// `info_code`, `info_message`, `status`) are reserved: the payload never
+// carries them at its top level.
 type ComponentRemediationInfo struct {
 	// InfoCode Per-item resolution outcome. `REQUIREMENT_NOT_MET` is informational
 	// (a nearest-version was substituted); the others mark failures.
-	InfoCode             *InfoCode              `json:"info_code,omitempty"`
-	InfoMessage          *string                `json:"info_message,omitempty"`
-	Purl                 string                 `json:"purl"`
-	Requirement          *string                `json:"requirement,omitempty"`
+	InfoCode    *InfoCode `json:"info_code,omitempty"`
+	InfoMessage *string   `json:"info_message,omitempty"`
+	Purl        string    `json:"purl"`
+	Requirement *string   `json:"requirement,omitempty"`
+
+	// Status Outcome of one item of a response, with structured details.
+	//
+	// - `code` is `OK` (the item carries data) or `ERROR` (the item carries
+	//   no data).
+	// - An `ERROR` has exactly one detail with `severity: error`, and it is
+	//   the first one.
+	// - `details` is omitted when empty. Everything specific about the item
+	//   is a detail: the reason of an error (`COMPONENT_NOT_FOUND`,
+	//   `VERSION_NOT_FOUND`, `INVALID_PURL`, …) and the caveats of an `OK`
+	//   (`SOURCE_FALLBACK`, …).
+	Status               *ItemStatus            `json:"status,omitempty"`
 	Version              *string                `json:"version,omitempty"`
 	AdditionalProperties map[string]interface{} `json:"-"`
 }
@@ -2856,6 +2885,28 @@ type GeoOriginResponse struct {
 // (a nearest-version was substituted); the others mark failures.
 type InfoCode string
 
+// ItemStatus Outcome of one item of a response, with structured details.
+//
+//   - `code` is `OK` (the item carries data) or `ERROR` (the item carries
+//     no data).
+//   - An `ERROR` has exactly one detail with `severity: error`, and it is
+//     the first one.
+//   - `details` is omitted when empty. Everything specific about the item
+//     is a detail: the reason of an error (`COMPONENT_NOT_FOUND`,
+//     `VERSION_NOT_FOUND`, `INVALID_PURL`, …) and the caveats of an `OK`
+//     (`SOURCE_FALLBACK`, …).
+type ItemStatus struct {
+	// Code `OK` when the item carries data, `ERROR` when it carries none.
+	Code ItemStatusCode `json:"code"`
+
+	// Details Reasons and caveats, in order. Omitted when there are none. An
+	// `ERROR` starts with its one `severity: error` detail.
+	Details *[]StatusDetail `json:"details,omitempty"`
+}
+
+// ItemStatusCode `OK` when the item carries data, `ERROR` when it carries none.
+type ItemStatusCode string
+
 // KnowledgeBase SCANOSS knowledge-base versions the scan ran against.
 type KnowledgeBase struct {
 	// DailyVersion Daily KB delta version.
@@ -3644,6 +3695,48 @@ type SourceLocation struct {
 	FilePath string `json:"file_path"`
 	Line     int32  `json:"line"`
 }
+
+// StatusDetail One reason or caveat of an `ItemStatus`.
+//
+// Detail codes are open: new codes are added without a new API version.
+// A client that does not know a code treats the detail by its
+// `severity` and never fails on it.
+//
+// Codes sent today:
+//
+// | Code | Severity | `data` keys |
+// |---|---|---|
+// | `SOURCE_FALLBACK` | `info` | `served_purl`: the purl of the package whose data is served under the requested purl, **without a version** (e.g. `pkg:golang/github.com/gorilla/mux`). The version served is the item's `version`. |
+// | `INVALID_PURL` | `error` | |
+// | `COMPONENT_NOT_FOUND` | `error` | |
+// | `VERSION_NOT_FOUND` | `error` | |
+type StatusDetail struct {
+	// Code Machine-readable reason, e.g. `SOURCE_FALLBACK` or
+	// `COMPONENT_NOT_FOUND`. Open set: clients must accept codes they
+	// do not know.
+	Code string `json:"code"`
+
+	// Data Machine-readable values of the detail, with the keys documented
+	// per code. Only carries what the item does not already say.
+	// Omitted when empty.
+	//
+	// Values are always strings: clients decode `data` as
+	// `map<string,string>`, so a number or boolean would fail a typed
+	// decoder. A detail whose value is not a string encodes it as one
+	// (`"retryable": "true"`, `"count": "3"`).
+	Data *map[string]string `json:"data,omitempty"`
+
+	// Message Human-readable text. Not meant to be parsed.
+	Message string `json:"message"`
+
+	// Severity `error` explains why the item has no data; `warning` and `info`
+	// qualify data the item does carry.
+	Severity StatusDetailSeverity `json:"severity"`
+}
+
+// StatusDetailSeverity `error` explains why the item has no data; `warning` and `info`
+// qualify data the item does carry.
+type StatusDetailSeverity string
 
 // StatusResponse Top-level outcome for the request as a whole.
 type StatusResponse struct {
@@ -4744,6 +4837,14 @@ func (a *ComponentRemediationInfo) UnmarshalJSON(b []byte) error {
 		delete(object, "requirement")
 	}
 
+	if raw, found := object["status"]; found {
+		err = json.Unmarshal(raw, &a.Status)
+		if err != nil {
+			return fmt.Errorf("error reading 'status': %w", err)
+		}
+		delete(object, "status")
+	}
+
 	if raw, found := object["version"]; found {
 		err = json.Unmarshal(raw, &a.Version)
 		if err != nil {
@@ -4794,6 +4895,13 @@ func (a ComponentRemediationInfo) MarshalJSON() ([]byte, error) {
 		object["requirement"], err = json.Marshal(a.Requirement)
 		if err != nil {
 			return nil, fmt.Errorf("error marshaling 'requirement': %w", err)
+		}
+	}
+
+	if a.Status != nil {
+		object["status"], err = json.Marshal(a.Status)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'status': %w", err)
 		}
 	}
 

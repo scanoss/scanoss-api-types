@@ -67,3 +67,79 @@ func TestDeclaredExpressionSurvivesSDKRoundTrip(t *testing.T) {
 		}
 	}
 }
+
+// TestRemediationItemStatus decodes a /v3/remediation/intelligence response as
+// the server writes it (internal/api TestRemediationItemStatusHitsOnTheWire):
+// status lands in ComponentRemediationInfo.Status, not in AdditionalProperties,
+// next to the payload keys and the unchanged info_code/info_message.
+func TestRemediationItemStatus(t *testing.T) {
+	const payload = `{
+		"components": [
+			{"purl":"pkg:maven/org.example/lib@1.0.0","version":"1.0.0",
+			 "status":{"code":"OK"},"risk":{"band":"healthy"}},
+			{"purl":"pkg:github/acme/router@v1.8.1","version":"v1.8.1","info_code":"WARNING",
+			 "info_message":"Showing results for pkg:golang/github.com/acme/router, published from this source repository",
+			 "status":{"code":"OK","details":[{"severity":"info","code":"SOURCE_FALLBACK",
+			   "message":"Showing results for pkg:golang/github.com/acme/router, published from this source repository",
+			   "data":{"served_purl":"pkg:golang/github.com/acme/router"}}]},
+			 "risk":{"band":"watch"}},
+			{"purl":"pkg:npm/left-pad@1.3.0","info_code":"COMPONENT_NOT_FOUND",
+			 "info_message":"Component not found in the Remediation Intelligence corpus",
+			 "status":{"code":"ERROR","details":[{"severity":"error","code":"COMPONENT_NOT_FOUND",
+			   "message":"Component not found in the Remediation Intelligence corpus"}]}},
+			{"purl":"pkg:npm/future@1.0.0","version":"1.0.0",
+			 "status":{"code":"OK","details":[{"severity":"warning","code":"SOME_FUTURE_CODE","message":"m"}]}}
+		],
+		"data_as_of": null,
+		"status": {"status":"PARTIAL_SUCCESS","message":"Resolved 3 of 4 purls"}
+	}`
+
+	var response RemediationResponse
+	if err := json.Unmarshal([]byte(payload), &response); err != nil {
+		t.Fatalf("unmarshal generated response: %v", err)
+	}
+	if len(response.Components) != 4 {
+		t.Fatalf("components = %d, want 4", len(response.Components))
+	}
+	for i, c := range response.Components {
+		if c.Status == nil {
+			t.Fatalf("item %d: Status is nil", i)
+		}
+		if _, ok := c.Get("status"); ok {
+			t.Errorf("item %d: status also kept in AdditionalProperties", i)
+		}
+	}
+
+	scored := response.Components[0]
+	if scored.Status.Code != ItemStatusCodeOK || scored.Status.Details != nil {
+		t.Errorf("scored status = %+v, want OK with no details", scored.Status)
+	}
+	if _, ok := scored.Get("risk"); !ok {
+		t.Error("payload key risk not kept in AdditionalProperties")
+	}
+
+	fallback := response.Components[1]
+	if fallback.Status.Code != ItemStatusCodeOK || fallback.Status.Details == nil || len(*fallback.Status.Details) != 1 {
+		t.Fatalf("fallback status = %+v, want OK with one detail", fallback.Status)
+	}
+	d := (*fallback.Status.Details)[0]
+	if d.Severity != StatusDetailSeverityInfo || d.Code != "SOURCE_FALLBACK" || d.Data == nil ||
+		(*d.Data)["served_purl"] != "pkg:golang/github.com/acme/router" {
+		t.Errorf("fallback detail = %+v, want info SOURCE_FALLBACK with served_purl", d)
+	}
+	if fallback.InfoCode == nil || *fallback.InfoCode != InfoCodeWARNING || fallback.InfoMessage == nil || d.Message != *fallback.InfoMessage {
+		t.Errorf("fallback info = %v / %v, want WARNING and the detail's message", fallback.InfoCode, fallback.InfoMessage)
+	}
+
+	miss := response.Components[2]
+	if miss.Status.Code != ItemStatusCodeERROR || miss.Status.Details == nil ||
+		(*miss.Status.Details)[0].Severity != StatusDetailSeverityError ||
+		(*miss.Status.Details)[0].Code != "COMPONENT_NOT_FOUND" {
+		t.Errorf("miss status = %+v, want ERROR with a COMPONENT_NOT_FOUND error detail", miss.Status)
+	}
+
+	// Detail codes are open: an unknown one decodes like any other.
+	if future := response.Components[3]; (*future.Status.Details)[0].Code != "SOME_FUTURE_CODE" {
+		t.Errorf("unknown detail code not kept: %+v", future.Status)
+	}
+}
