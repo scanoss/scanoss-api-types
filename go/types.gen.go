@@ -1088,6 +1088,12 @@ type ClassicalAssessment struct {
 	// DatasetVersion Version of the PQC dataset that produced the assessment.
 	DatasetVersion string `json:"dataset_version"`
 
+	// DecidedBy What decided the status: the family, or what is no family, such as
+	// a protocol version (`TLS 1.0`) or a cipher suite property
+	// (`static-rsa`, `null-cipher`, `export`, `anonymous`). Omitted when
+	// nothing decided it.
+	DecidedBy *string `json:"decided_by,omitempty"`
+
 	// Family Dataset family whose rule decided the status.
 	Family *string `json:"family,omitempty"`
 
@@ -4072,6 +4078,9 @@ type Vulnerability struct {
 	Cve  *string `json:"cve,omitempty"`
 	Cvss *[]CVSS `json:"cvss,omitempty"`
 	Epss *EPSS   `json:"epss,omitempty"`
+
+	// EuvdId EU Vulnerability Database (ENISA) id of `cve`. Omitted when the CVE has none or the database does not carry EUVD data.
+	EuvdId *string `json:"euvd_id,omitempty"`
 
 	// FixedVersions Explicit fixed-version boundaries reported by OSV, deduplicated and sorted. Omitted when the source provides none; never inferred from NVD affected ranges.
 	FixedVersions *[]string            `json:"fixed_versions,omitempty"`

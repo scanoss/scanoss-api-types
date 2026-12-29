@@ -64,6 +64,11 @@ public class ClassicalAssessment {
   @javax.annotation.Nullable
   private String family;
 
+  public static final String SERIALIZED_NAME_DECIDED_BY = "decided_by";
+  @SerializedName(SERIALIZED_NAME_DECIDED_BY)
+  @javax.annotation.Nullable
+  private String decidedBy;
+
   public static final String SERIALIZED_NAME_REASON = "reason";
   @SerializedName(SERIALIZED_NAME_REASON)
   @javax.annotation.Nullable
@@ -122,6 +127,25 @@ public class ClassicalAssessment {
 
   public void setFamily(@javax.annotation.Nullable String family) {
     this.family = family;
+  }
+
+
+  public ClassicalAssessment decidedBy(@javax.annotation.Nullable String decidedBy) {
+    this.decidedBy = decidedBy;
+    return this;
+  }
+
+  /**
+   * What decided the status: the family, or what is no family, such as a protocol version (&#x60;TLS 1.0&#x60;) or a cipher suite property (&#x60;static-rsa&#x60;, &#x60;null-cipher&#x60;, &#x60;export&#x60;, &#x60;anonymous&#x60;). Omitted when nothing decided it. 
+   * @return decidedBy
+   */
+  @javax.annotation.Nullable
+  public String getDecidedBy() {
+    return decidedBy;
+  }
+
+  public void setDecidedBy(@javax.annotation.Nullable String decidedBy) {
+    this.decidedBy = decidedBy;
   }
 
 
@@ -273,6 +297,7 @@ public class ClassicalAssessment {
     ClassicalAssessment classicalAssessment = (ClassicalAssessment) o;
     return Objects.equals(this.status, classicalAssessment.status) &&
         Objects.equals(this.family, classicalAssessment.family) &&
+        Objects.equals(this.decidedBy, classicalAssessment.decidedBy) &&
         Objects.equals(this.reason, classicalAssessment.reason) &&
         Objects.equals(this.citations, classicalAssessment.citations) &&
         Objects.equals(this.missing, classicalAssessment.missing) &&
@@ -282,7 +307,7 @@ public class ClassicalAssessment {
 
   @Override
   public int hashCode() {
-    return Objects.hash(status, family, reason, citations, missing, datasetVersion, additionalProperties);
+    return Objects.hash(status, family, decidedBy, reason, citations, missing, datasetVersion, additionalProperties);
   }
 
   @Override
@@ -291,6 +316,7 @@ public class ClassicalAssessment {
     sb.append("class ClassicalAssessment {\n");
     sb.append("    status: ").append(toIndentedString(status)).append("\n");
     sb.append("    family: ").append(toIndentedString(family)).append("\n");
+    sb.append("    decidedBy: ").append(toIndentedString(decidedBy)).append("\n");
     sb.append("    reason: ").append(toIndentedString(reason)).append("\n");
     sb.append("    citations: ").append(toIndentedString(citations)).append("\n");
     sb.append("    missing: ").append(toIndentedString(missing)).append("\n");
@@ -314,7 +340,7 @@ public class ClassicalAssessment {
 
   static {
     // a set of all properties/fields (JSON key names)
-    openapiFields = new HashSet<String>(Arrays.asList("status", "family", "reason", "citations", "missing", "dataset_version"));
+    openapiFields = new HashSet<String>(Arrays.asList("status", "family", "decided_by", "reason", "citations", "missing", "dataset_version"));
 
     // a set of required properties/fields (JSON key names)
     openapiRequiredFields = new HashSet<String>(Arrays.asList("status", "dataset_version"));
@@ -345,6 +371,9 @@ public class ClassicalAssessment {
       }
       if ((jsonObj.get("family") != null && !jsonObj.get("family").isJsonNull()) && !jsonObj.get("family").isJsonPrimitive()) {
         throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "Expected the field `family` to be a primitive type in the JSON string but got `%s`", jsonObj.get("family").toString()));
+      }
+      if ((jsonObj.get("decided_by") != null && !jsonObj.get("decided_by").isJsonNull()) && !jsonObj.get("decided_by").isJsonPrimitive()) {
+        throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "Expected the field `decided_by` to be a primitive type in the JSON string but got `%s`", jsonObj.get("decided_by").toString()));
       }
       if ((jsonObj.get("reason") != null && !jsonObj.get("reason").isJsonNull()) && !jsonObj.get("reason").isJsonPrimitive()) {
         throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "Expected the field `reason` to be a primitive type in the JSON string but got `%s`", jsonObj.get("reason").toString()));
