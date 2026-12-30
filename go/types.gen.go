@@ -4449,6 +4449,12 @@ type GetFileContentParams struct {
 
 	// End 1-based inclusive end line. Defaults to last line when omitted.
 	End *EndLineQuery `form:"end,omitempty" json:"end,omitempty"`
+
+	// Range One byte range of the file (RFC 9110).
+	Range *string `json:"Range,omitempty"`
+
+	// IfRange Apply `Range` only if this is the file's current `ETag`.
+	IfRange *string `json:"If-Range,omitempty"`
 }
 
 // GetV3GeoprovenanceCountriesParams defines parameters for GetV3GeoprovenanceCountries.
