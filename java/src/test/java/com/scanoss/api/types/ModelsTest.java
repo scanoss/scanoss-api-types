@@ -3,7 +3,10 @@ package com.scanoss.api.types;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
 
+import com.scanoss.api.types.model.CallNode;
 import com.scanoss.api.types.model.ComponentResult;
 import com.scanoss.api.types.model.ComponentsLicenseResponse;
 import com.scanoss.api.types.model.FileResult;
@@ -70,5 +73,16 @@ public class ModelsTest {
         ComponentsLicenseResponse resp = ComponentsLicenseResponse.fromJson(body);
         assertNotNull(resp.getComponents());
         assertEquals("MIT", resp.getComponents().get(0).getLicenses().get(0).getId());
+    }
+
+    // A missing field means that nobody recorded the conditions. An empty list
+    // means that the source has none.
+    @Test
+    public void tellsUnrecordedConditionsFromNone() throws Exception {
+        String frame = "{\"function_name\":\"f\",\"canonical_signature\":\"f()\",\"return_type\":\"\",\"parameter_types\":[]%s}";
+        CallNode unrecorded = CallNode.fromJson(String.format(frame, ""));
+        assertNull(unrecorded.getConditions());
+        assertTrue(!unrecorded.toJson().contains("conditions"));
+        assertEquals(0, CallNode.fromJson(String.format(frame, ",\"conditions\":[]")).getConditions().size());
     }
 }

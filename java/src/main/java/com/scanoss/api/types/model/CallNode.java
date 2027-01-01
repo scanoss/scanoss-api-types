@@ -19,6 +19,7 @@ import com.google.gson.annotations.JsonAdapter;
 import com.google.gson.annotations.SerializedName;
 import com.google.gson.stream.JsonReader;
 import com.google.gson.stream.JsonWriter;
+import com.scanoss.api.types.model.CallCondition;
 import com.scanoss.api.types.model.CallSite;
 import com.scanoss.api.types.model.ForwardCallDependency;
 import java.io.IOException;
@@ -287,6 +288,11 @@ public class CallNode {
   @javax.annotation.Nullable
   private String entryDeclaredType;
 
+  public static final String SERIALIZED_NAME_CONDITIONS = "conditions";
+  @SerializedName(SERIALIZED_NAME_CONDITIONS)
+  @javax.annotation.Nullable
+  private List<CallCondition> conditions;
+
   public CallNode() {
   }
 
@@ -526,6 +532,33 @@ public class CallNode {
     this.entryDeclaredType = entryDeclaredType;
   }
 
+
+  public CallNode conditions(@javax.annotation.Nullable List<CallCondition> conditions) {
+    this.conditions = conditions;
+    return this;
+  }
+
+  public CallNode addConditionsItem(CallCondition conditionsItem) {
+    if (this.conditions == null) {
+      this.conditions = new ArrayList<>();
+    }
+    this.conditions.add(conditionsItem);
+    return this;
+  }
+
+  /**
+   * The conditions the call this frame makes runs under, outermost first, as the source writes them. On the last frame they are those of the crypto call. An empty list means the source has none. Absent when they were not recorded: a language other than Go, a Go graph mined before &#x60;graph-algo-go-24&#x60;, or a frame of the calling application, whose source the server does not have.  Conditions are evidence. They never drop a route or change a verdict. 
+   * @return conditions
+   */
+  @javax.annotation.Nullable
+  public List<CallCondition> getConditions() {
+    return conditions;
+  }
+
+  public void setConditions(@javax.annotation.Nullable List<CallCondition> conditions) {
+    this.conditions = conditions;
+  }
+
   /**
    * A container for additional, undeclared properties.
    * This is a holder for any undeclared properties as specified with
@@ -592,13 +625,14 @@ public class CallNode {
         Objects.equals(this.dependencyInfo, callNode.dependencyInfo) &&
         Objects.equals(this.entryCall, callNode.entryCall) &&
         Objects.equals(this.entryResolution, callNode.entryResolution) &&
-        Objects.equals(this.entryDeclaredType, callNode.entryDeclaredType)&&
+        Objects.equals(this.entryDeclaredType, callNode.entryDeclaredType) &&
+        Objects.equals(this.conditions, callNode.conditions)&&
         Objects.equals(this.additionalProperties, callNode.additionalProperties);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(functionName, canonicalSignature, returnType, parameterTypes, visibility, ownerVisibility, filePath, startLine, dependencyInfo, entryCall, entryResolution, entryDeclaredType, additionalProperties);
+    return Objects.hash(functionName, canonicalSignature, returnType, parameterTypes, visibility, ownerVisibility, filePath, startLine, dependencyInfo, entryCall, entryResolution, entryDeclaredType, conditions, additionalProperties);
   }
 
   @Override
@@ -617,6 +651,7 @@ public class CallNode {
     sb.append("    entryCall: ").append(toIndentedString(entryCall)).append("\n");
     sb.append("    entryResolution: ").append(toIndentedString(entryResolution)).append("\n");
     sb.append("    entryDeclaredType: ").append(toIndentedString(entryDeclaredType)).append("\n");
+    sb.append("    conditions: ").append(toIndentedString(conditions)).append("\n");
     sb.append("    additionalProperties: ").append(toIndentedString(additionalProperties)).append("\n");
     sb.append("}");
     return sb.toString();
@@ -636,7 +671,7 @@ public class CallNode {
 
   static {
     // a set of all properties/fields (JSON key names)
-    openapiFields = new HashSet<String>(Arrays.asList("function_name", "canonical_signature", "return_type", "parameter_types", "visibility", "owner_visibility", "file_path", "start_line", "dependency_info", "entry_call", "entry_resolution", "entry_declared_type"));
+    openapiFields = new HashSet<String>(Arrays.asList("function_name", "canonical_signature", "return_type", "parameter_types", "visibility", "owner_visibility", "file_path", "start_line", "dependency_info", "entry_call", "entry_resolution", "entry_declared_type", "conditions"));
 
     // a set of required properties/fields (JSON key names)
     openapiRequiredFields = new HashSet<String>(Arrays.asList("function_name", "canonical_signature", "return_type", "parameter_types"));
@@ -711,6 +746,20 @@ public class CallNode {
       }
       if ((jsonObj.get("entry_declared_type") != null && !jsonObj.get("entry_declared_type").isJsonNull()) && !jsonObj.get("entry_declared_type").isJsonPrimitive()) {
         throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "Expected the field `entry_declared_type` to be a primitive type in the JSON string but got `%s`", jsonObj.get("entry_declared_type").toString()));
+      }
+      if (jsonObj.get("conditions") != null && !jsonObj.get("conditions").isJsonNull()) {
+        JsonArray jsonArrayconditions = jsonObj.getAsJsonArray("conditions");
+        if (jsonArrayconditions != null) {
+          // ensure the json data is an array
+          if (!jsonObj.get("conditions").isJsonArray()) {
+            throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "Expected the field `conditions` to be an array in the JSON string but got `%s`", jsonObj.get("conditions").toString()));
+          }
+
+          // validate the optional field `conditions` (array)
+          for (int i = 0; i < jsonArrayconditions.size(); i++) {
+            CallCondition.validateJsonElement(jsonArrayconditions.get(i));
+          };
+        }
       }
   }
 

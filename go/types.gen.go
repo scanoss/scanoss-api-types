@@ -41,6 +41,15 @@ const (
 	BinaryVersionFromVersionString BinaryEvidenceVersionFrom = "version_string"
 )
 
+// Defines values for CallConditionKind.
+const (
+	ConditionAfterExit CallConditionKind = "after_exit"
+	ConditionCase      CallConditionKind = "case"
+	ConditionDefault   CallConditionKind = "default"
+	ConditionElse      CallConditionKind = "else"
+	ConditionIf        CallConditionKind = "if"
+)
+
 // Defines values for CallNodeEntryResolution.
 const (
 	CallNodeEntryResolutionExact             CallNodeEntryResolution = "exact"
@@ -994,11 +1003,49 @@ type CallArgument struct {
 	VariableName *string `json:"variable_name,omitempty"`
 }
 
+// CallCondition One condition, as the source writes it, that a call of a chain runs under.
+type CallCondition struct {
+	// Expression The condition on one line, bounded in length. Absent for `default`.
+	Expression *string `json:"expression,omitempty"`
+
+	// Kind The clause that holds the call. `after_exit` means that the call
+	// comes after an `if` one of whose branches leaves the block. An exit
+	// on `err != nil` is left out, since the code after it is the normal
+	// path.
+	Kind CallConditionKind `json:"kind"`
+
+	// Line Line of the condition in the frame's `file_path`.
+	Line int32 `json:"line"`
+
+	// Negated True when the call runs if `expression` is false. Absent otherwise.
+	Negated *bool `json:"negated,omitempty"`
+
+	// Subject What the switch of a `case` or `default` switches on. Absent for a switch with no tag.
+	Subject *string `json:"subject,omitempty"`
+}
+
+// CallConditionKind The clause that holds the call. `after_exit` means that the call
+// comes after an `if` one of whose branches leaves the block. An exit
+// on `err != nil` is left out, since the code after it is the normal
+// path.
+type CallConditionKind string
+
 // CallNode One function/method in a call chain. The first node in a chain is
 // the entry point; subsequent nodes carry `entry_call` describing the
 // invocation that reached them. Array order identifies the final node.
 type CallNode struct {
 	CanonicalSignature string `json:"canonical_signature"`
+
+	// Conditions The conditions the call this frame makes runs under, outermost
+	// first, as the source writes them. On the last frame they are those
+	// of the crypto call. An empty list means the source has none. Absent
+	// when they were not recorded: a language other than Go, a Go graph
+	// mined before `graph-algo-go-24`, or a frame of the calling
+	// application, whose source the server does not have.
+	//
+	// Conditions are evidence. They never drop a route or change a
+	// verdict.
+	Conditions *[]CallCondition `json:"conditions,omitempty"`
 
 	// DependencyInfo Component that owns this frame, present when the frame belongs to a
 	// dependency rather than the queried component.
