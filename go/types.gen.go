@@ -2066,8 +2066,13 @@ type CryptoAsset struct {
 	// dataset. crypto-finder writes it when the component is mined; the
 	// service serves it as mined when its `dataset_version` is the service's
 	// dataset version or newer, and recomputes it otherwise, so a dataset
-	// release reaches mined findings without re-mining. It is the only place
-	// a response carries PQC. Omitted when the asset names no algorithm.
+	// release reaches mined findings without re-mining. A block written
+	// before findings schema 1.13 gets its NIST dates again from the finding's
+	// own metadata, also without re-mining. It is the only place a response
+	// carries PQC. Omitted when the asset names no algorithm.
+	//
+	// To show a finding's dates, read `nist` first: `deadline` alone does not
+	// say that an algorithm is disallowed already, nor that a date is inferred.
 	Pqc *PQCClassification `json:"pqc,omitempty"`
 
 	// Reachability Whether an entry point reaches this asset, and how confidently.
@@ -3137,20 +3142,51 @@ type ObligationsResponse struct {
 // dataset. crypto-finder writes it when the component is mined; the
 // service serves it as mined when its `dataset_version` is the service's
 // dataset version or newer, and recomputes it otherwise, so a dataset
-// release reaches mined findings without re-mining. It is the only place
-// a response carries PQC. Omitted when the asset names no algorithm.
+// release reaches mined findings without re-mining. A block written
+// before findings schema 1.13 gets its NIST dates again from the finding's
+// own metadata, also without re-mining. It is the only place a response
+// carries PQC. Omitted when the asset names no algorithm.
+//
+// To show a finding's dates, read `nist` first: `deadline` alone does not
+// say that an algorithm is disallowed already, nor that a date is inferred.
 type PQCClassification struct {
 	// DatasetVersion Version of the PQC dataset that produced the verdict.
 	DatasetVersion string `json:"dataset_version"`
 
-	// Deadline Earliest year any cited source sets for the family, the worst case to plan against.
+	// Deadline Earliest year in `deadlines`. When `nist.status` is `disallowed` it
+	// is another source's year: NIST sets none for what it disallows
+	// already. Omitted when no source sets a year.
 	Deadline *int `json:"deadline,omitempty"`
 
-	// Deadlines One cited schedule per source, only where an official source dates the family.
+	// Deadlines One cited schedule per source that dates the finding: what is
+	// disallowed already first, then the soonest year. Find a source by
+	// `source`, not by position. Omitted when no source dates it.
 	Deadlines *[]PQCDeadline `json:"deadlines,omitempty"`
 
 	// Family Family the status was read from. Omitted when `unassessed`.
 	Family *string `json:"family,omitempty"`
+
+	// Nist What NIST states today about new use of the finding's own algorithm,
+	// curve and key size, and how certain that is. The years and the citation
+	// are in the `deadlines` entry whose `source` is
+	// `NIST Transition Timelines`. Verifying existing signatures and
+	// recomputing keys for data already protected stay allowed as legacy use.
+	//
+	// | Finding | `nist` | NIST entry in `deadlines` |
+	// |---|---|---|
+	// | ECDSA P-256 | `deprecated`, `exact` | `disallowed_after: 2027` |
+	// | ECDSA P-384 | `approved`, `exact` | `deprecated_after: 2028`, `disallowed_after: 2032` |
+	// | ECDSA, unknown curve | `deprecated`, `inferred`, missing `curve` | `disallowed_after: 2027` |
+	// | RSA 2048 | `approved`, `exact` | `deprecated_after: 2028`, `disallowed_after: 2032` |
+	// | RSA, unknown size | `approved`, `inferred`, missing `key_bits` | `deprecated_after: 2028`, `disallowed_after: 2032` |
+	// | Static RSA TLS suite | `disallowed`, `exact` | no year |
+	// | X25519 | `undated` | no entry |
+	//
+	// Absent when `pqc.status` is not `vulnerable`. Absent on a `vulnerable`
+	// finding when NIST's dates for it cannot be told: `deadlines` then has no
+	// NIST entry, or, from an API release before this object, superseded
+	// dates that must not be shown as certain.
+	Nist *PQCNISTStatus `json:"nist,omitempty"`
 
 	// Status `vulnerable`, `safe`, `hybrid`, `not_applicable` or `unassessed`
 	// (the algorithm is not recognized). Not an enum: a new value must
@@ -3158,21 +3194,27 @@ type PQCClassification struct {
 	Status string `json:"status"`
 }
 
-// PQCDeadline defines model for PQCDeadline.
+// PQCDeadline One source's schedule for the finding's own algorithm, curve and key
+// size. Each year is the last one before the change: `disallowed_after:
+// 2027` means disallowed from January 1, 2028. A year the source does not
+// set is omitted, also when the change is in force already;
+// `pqc.nist.status` tells the two apart for NIST.
 type PQCDeadline struct {
 	// Citation What the source states, with its table or section.
 	Citation string `json:"citation"`
 
-	// DeprecatedAfter Year after which the source deprecates the family; omitted when it sets none.
+	// DeprecatedAfter Last year before the source deprecates the algorithm. Omitted when it sets none or deprecates it already.
 	DeprecatedAfter *int `json:"deprecated_after,omitempty"`
 
-	// DisallowedAfter Year after which the source disallows the family; omitted when it sets none.
+	// DisallowedAfter Last year the source allows the algorithm for new use. Omitted when it sets none or disallows it already.
 	DisallowedAfter *int `json:"disallowed_after,omitempty"`
 
-	// MigrateBy Year by which the source requires migrating off the family; omitted when it sets none.
+	// MigrateBy Year by which the source requires migrating off the algorithm; omitted when it sets none. NIST sets none; CNSA 2.0 does.
 	MigrateBy *int `json:"migrate_by,omitempty"`
 
-	// Source The document that sets the schedule, e.g. `NIST IR 8547` or `CNSA 2.0`.
+	// Source The document that sets the schedule: `NIST Transition Timelines` or
+	// `CNSA 2.0`. Before PQC dataset 1.9.0 NIST's was `NIST IR 8547`, whose
+	// 2030 and 2035 dates NIST replaced on December 30, 2026. Not an enum.
 	Source string `json:"source"`
 }
 
@@ -3221,6 +3263,50 @@ type PQCMigrationSummary struct {
 
 	// Source `direct` or `indirect`.
 	Source string `json:"source"`
+}
+
+// PQCNISTStatus What NIST states today about new use of the finding's own algorithm,
+// curve and key size, and how certain that is. The years and the citation
+// are in the `deadlines` entry whose `source` is
+// `NIST Transition Timelines`. Verifying existing signatures and
+// recomputing keys for data already protected stay allowed as legacy use.
+//
+// | Finding | `nist` | NIST entry in `deadlines` |
+// |---|---|---|
+// | ECDSA P-256 | `deprecated`, `exact` | `disallowed_after: 2027` |
+// | ECDSA P-384 | `approved`, `exact` | `deprecated_after: 2028`, `disallowed_after: 2032` |
+// | ECDSA, unknown curve | `deprecated`, `inferred`, missing `curve` | `disallowed_after: 2027` |
+// | RSA 2048 | `approved`, `exact` | `deprecated_after: 2028`, `disallowed_after: 2032` |
+// | RSA, unknown size | `approved`, `inferred`, missing `key_bits` | `deprecated_after: 2028`, `disallowed_after: 2032` |
+// | Static RSA TLS suite | `disallowed`, `exact` | no year |
+// | X25519 | `undated` | no entry |
+//
+// Absent when `pqc.status` is not `vulnerable`. Absent on a `vulnerable`
+// finding when NIST's dates for it cannot be told: `deadlines` then has no
+// NIST entry, or, from an API release before this object, superseded
+// dates that must not be shown as certain.
+type PQCNISTStatus struct {
+	// Basis `exact` (the finding states what decides the date) or `inferred` (a
+	// fact is missing or contradictory, so these are the earliest dates
+	// that could apply: show them as inferred). Absent when `status` is
+	// `undated`. Not an enum.
+	Basis *string `json:"basis,omitempty"`
+
+	// Missing The facts the finding does not state: `curve`, `key_bits`,
+	// `dh_group`, `operation` or `identity` (the algorithm itself). Present
+	// only when `basis` is `inferred`. Not an enum.
+	Missing *[]string `json:"missing,omitempty"`
+
+	// Status `approved` (until the first year of the NIST entry passes),
+	// `deprecated` (already; NIST does not say since when, so the entry has
+	// no `deprecated_after`), `disallowed` (already; the entry has no year)
+	// or `undated` (a known algorithm or curve that NIST gives no date,
+	// such as X25519; not a statement that it is approved). Not an enum: a
+	// new value must not fail SDK unmarshal.
+	Status string `json:"status"`
+
+	// Url NIST's page with the dates, to show with the citation. Absent when `status` is `undated`.
+	Url *string `json:"url,omitempty"`
 }
 
 // ParameterCondition Parsed form of one crypto rule parameter predicate.

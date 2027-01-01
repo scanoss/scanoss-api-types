@@ -143,3 +143,33 @@ func TestRemediationItemStatus(t *testing.T) {
 		t.Errorf("unknown detail code not kept: %+v", future.Status)
 	}
 }
+
+// A client tells an inferred NIST date, a date in force already and no NIST
+// date apart, and reads the responses of an API before pqc.nist.
+func TestPQCNISTStatus(t *testing.T) {
+	decode := func(payload string) PQCClassification {
+		t.Helper()
+		var c PQCClassification
+		if err := json.Unmarshal([]byte(payload), &c); err != nil {
+			t.Fatal(err)
+		}
+		return c
+	}
+	inferred := decode(`{"status":"vulnerable","family":"ECDSA","deadline":2027,
+		"deadlines":[{"source":"NIST Transition Timelines","disallowed_after":2027,"citation":"c"}],
+		"nist":{"status":"deprecated","basis":"inferred","missing":["curve"],"url":"https://csrc.nist.gov/projects/crypto-transitions/timelines"},
+		"dataset_version":"1.9.0"}`)
+	if n := inferred.Nist; n == nil || n.Status != "deprecated" || n.Basis == nil || *n.Basis != "inferred" ||
+		n.Missing == nil || len(*n.Missing) != 1 || (*n.Missing)[0] != "curve" || n.Url == nil {
+		t.Errorf("inferred nist = %+v", n)
+	}
+	if d := (*inferred.Deadlines)[0]; d.DeprecatedAfter != nil || d.DisallowedAfter == nil || *d.DisallowedAfter != 2027 {
+		t.Errorf("deadline = %+v, want disallowed_after only", d)
+	}
+	if n := decode(`{"status":"vulnerable","nist":{"status":"undated"},"dataset_version":"1.9.0"}`).Nist; n == nil || n.Status != "undated" || n.Basis != nil || n.Missing != nil || n.Url != nil {
+		t.Errorf("undated nist = %+v", n)
+	}
+	if n := decode(`{"status":"vulnerable","deadline":2030,"dataset_version":"1.8.0"}`).Nist; n != nil {
+		t.Errorf("older response: nist = %+v, want nil", n)
+	}
+}

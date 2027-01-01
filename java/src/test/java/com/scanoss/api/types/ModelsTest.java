@@ -11,6 +11,7 @@ import com.scanoss.api.types.model.ComponentResult;
 import com.scanoss.api.types.model.ComponentsLicenseResponse;
 import com.scanoss.api.types.model.FileResult;
 import com.scanoss.api.types.model.MatchResult;
+import com.scanoss.api.types.model.PQCClassification;
 import com.scanoss.api.types.model.ScanEnvelope;
 import org.junit.Test;
 
@@ -84,5 +85,23 @@ public class ModelsTest {
         assertNull(unrecorded.getConditions());
         assertTrue(!unrecorded.toJson().contains("conditions"));
         assertEquals(0, CallNode.fromJson(String.format(frame, ",\"conditions\":[]")).getConditions().size());
+    }
+
+    // A client tells an inferred NIST date from no NIST date, and reads the
+    // responses of an API older than pqc.nist.
+    @Test
+    public void readsTheNistStatusOfAFinding() throws Exception {
+        String block = "{\"status\":\"vulnerable\",\"dataset_version\":\"1.9.0\"%s}";
+        PQCClassification inferred = PQCClassification.fromJson(String.format(block,
+                ",\"deadline\":2027,\"nist\":{\"status\":\"deprecated\",\"basis\":\"inferred\",\"missing\":[\"curve\"]}"));
+        assertEquals("deprecated", inferred.getNist().getStatus());
+        assertEquals("inferred", inferred.getNist().getBasis());
+        assertEquals("curve", inferred.getNist().getMissing().get(0));
+
+        PQCClassification undated = PQCClassification.fromJson(String.format(block, ",\"nist\":{\"status\":\"undated\"}"));
+        assertEquals("undated", undated.getNist().getStatus());
+        assertNull(undated.getNist().getBasis());
+
+        assertNull(PQCClassification.fromJson(String.format(block, "")).getNist());
     }
 }

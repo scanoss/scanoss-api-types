@@ -20,6 +20,7 @@ import com.google.gson.annotations.SerializedName;
 import com.google.gson.stream.JsonReader;
 import com.google.gson.stream.JsonWriter;
 import com.scanoss.api.types.model.PQCDeadline;
+import com.scanoss.api.types.model.PQCNISTStatus;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -50,7 +51,7 @@ import java.util.Set;
 import com.scanoss.api.types.JSON;
 
 /**
- * Post-quantum classification of one finding, from the shared PQC dataset. crypto-finder writes it when the component is mined; the service serves it as mined when its &#x60;dataset_version&#x60; is the service&#39;s dataset version or newer, and recomputes it otherwise, so a dataset release reaches mined findings without re-mining. It is the only place a response carries PQC. Omitted when the asset names no algorithm. 
+ * Post-quantum classification of one finding, from the shared PQC dataset. crypto-finder writes it when the component is mined; the service serves it as mined when its &#x60;dataset_version&#x60; is the service&#39;s dataset version or newer, and recomputes it otherwise, so a dataset release reaches mined findings without re-mining. A block written before findings schema 1.13 gets its NIST dates again from the finding&#39;s own metadata, also without re-mining. It is the only place a response carries PQC. Omitted when the asset names no algorithm.  To show a finding&#39;s dates, read &#x60;nist&#x60; first: &#x60;deadline&#x60; alone does not say that an algorithm is disallowed already, nor that a date is inferred. 
  */
 @javax.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.28.0")
 public class PQCClassification {
@@ -73,6 +74,11 @@ public class PQCClassification {
   @SerializedName(SERIALIZED_NAME_DEADLINES)
   @javax.annotation.Nullable
   private List<PQCDeadline> deadlines = new ArrayList<>();
+
+  public static final String SERIALIZED_NAME_NIST = "nist";
+  @SerializedName(SERIALIZED_NAME_NIST)
+  @javax.annotation.Nullable
+  private PQCNISTStatus nist;
 
   public static final String SERIALIZED_NAME_DATASET_VERSION = "dataset_version";
   @SerializedName(SERIALIZED_NAME_DATASET_VERSION)
@@ -126,7 +132,7 @@ public class PQCClassification {
   }
 
   /**
-   * Earliest year any cited source sets for the family, the worst case to plan against.
+   * Earliest year in &#x60;deadlines&#x60;. When &#x60;nist.status&#x60; is &#x60;disallowed&#x60; it is another source&#39;s year: NIST sets none for what it disallows already. Omitted when no source sets a year. 
    * @return deadline
    */
   @javax.annotation.Nullable
@@ -153,7 +159,7 @@ public class PQCClassification {
   }
 
   /**
-   * One cited schedule per source, only where an official source dates the family.
+   * One cited schedule per source that dates the finding: what is disallowed already first, then the soonest year. Find a source by &#x60;source&#x60;, not by position. Omitted when no source dates it. 
    * @return deadlines
    */
   @javax.annotation.Nullable
@@ -163,6 +169,25 @@ public class PQCClassification {
 
   public void setDeadlines(@javax.annotation.Nullable List<PQCDeadline> deadlines) {
     this.deadlines = deadlines;
+  }
+
+
+  public PQCClassification nist(@javax.annotation.Nullable PQCNISTStatus nist) {
+    this.nist = nist;
+    return this;
+  }
+
+  /**
+   * Get nist
+   * @return nist
+   */
+  @javax.annotation.Nullable
+  public PQCNISTStatus getNist() {
+    return nist;
+  }
+
+  public void setNist(@javax.annotation.Nullable PQCNISTStatus nist) {
+    this.nist = nist;
   }
 
 
@@ -243,13 +268,14 @@ public class PQCClassification {
         Objects.equals(this.family, pqCClassification.family) &&
         Objects.equals(this.deadline, pqCClassification.deadline) &&
         Objects.equals(this.deadlines, pqCClassification.deadlines) &&
+        Objects.equals(this.nist, pqCClassification.nist) &&
         Objects.equals(this.datasetVersion, pqCClassification.datasetVersion)&&
         Objects.equals(this.additionalProperties, pqCClassification.additionalProperties);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(status, family, deadline, deadlines, datasetVersion, additionalProperties);
+    return Objects.hash(status, family, deadline, deadlines, nist, datasetVersion, additionalProperties);
   }
 
   @Override
@@ -260,6 +286,7 @@ public class PQCClassification {
     sb.append("    family: ").append(toIndentedString(family)).append("\n");
     sb.append("    deadline: ").append(toIndentedString(deadline)).append("\n");
     sb.append("    deadlines: ").append(toIndentedString(deadlines)).append("\n");
+    sb.append("    nist: ").append(toIndentedString(nist)).append("\n");
     sb.append("    datasetVersion: ").append(toIndentedString(datasetVersion)).append("\n");
     sb.append("    additionalProperties: ").append(toIndentedString(additionalProperties)).append("\n");
     sb.append("}");
@@ -280,7 +307,7 @@ public class PQCClassification {
 
   static {
     // a set of all properties/fields (JSON key names)
-    openapiFields = new HashSet<String>(Arrays.asList("status", "family", "deadline", "deadlines", "dataset_version"));
+    openapiFields = new HashSet<String>(Arrays.asList("status", "family", "deadline", "deadlines", "nist", "dataset_version"));
 
     // a set of required properties/fields (JSON key names)
     openapiRequiredFields = new HashSet<String>(Arrays.asList("status", "dataset_version"));
@@ -325,6 +352,10 @@ public class PQCClassification {
             PQCDeadline.validateJsonElement(jsonArraydeadlines.get(i));
           };
         }
+      }
+      // validate the optional field `nist`
+      if (jsonObj.get("nist") != null && !jsonObj.get("nist").isJsonNull()) {
+        PQCNISTStatus.validateJsonElement(jsonObj.get("nist"));
       }
       if (!jsonObj.get("dataset_version").isJsonPrimitive()) {
         throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "Expected the field `dataset_version` to be a primitive type in the JSON string but got `%s`", jsonObj.get("dataset_version").toString()));

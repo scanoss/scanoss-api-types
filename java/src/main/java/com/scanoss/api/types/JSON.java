@@ -238,6 +238,7 @@ public class JSON {
         gsonBuilder.registerTypeAdapterFactory(new com.scanoss.api.types.model.PQCDeadline.CustomTypeAdapterFactory());
         gsonBuilder.registerTypeAdapterFactory(new com.scanoss.api.types.model.PQCMigration.CustomTypeAdapterFactory());
         gsonBuilder.registerTypeAdapterFactory(new com.scanoss.api.types.model.PQCMigrationSummary.CustomTypeAdapterFactory());
+        gsonBuilder.registerTypeAdapterFactory(new com.scanoss.api.types.model.PQCNISTStatus.CustomTypeAdapterFactory());
         gsonBuilder.registerTypeAdapterFactory(new com.scanoss.api.types.model.ParameterCondition.CustomTypeAdapterFactory());
         gsonBuilder.registerTypeAdapterFactory(new com.scanoss.api.types.model.ParameterContribution.CustomTypeAdapterFactory());
         gsonBuilder.registerTypeAdapterFactory(new com.scanoss.api.types.model.ParameterRole.CustomTypeAdapterFactory());

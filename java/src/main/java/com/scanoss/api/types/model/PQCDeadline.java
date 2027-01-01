@@ -47,7 +47,7 @@ import java.util.Set;
 import com.scanoss.api.types.JSON;
 
 /**
- * PQCDeadline
+ * One source&#39;s schedule for the finding&#39;s own algorithm, curve and key size. Each year is the last one before the change: &#x60;disallowed_after: 2027&#x60; means disallowed from January 1, 2028. A year the source does not set is omitted, also when the change is in force already; &#x60;pqc.nist.status&#x60; tells the two apart for NIST. 
  */
 @javax.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.28.0")
 public class PQCDeadline {
@@ -85,7 +85,7 @@ public class PQCDeadline {
   }
 
   /**
-   * The document that sets the schedule, e.g. &#x60;NIST IR 8547&#x60; or &#x60;CNSA 2.0&#x60;.
+   * The document that sets the schedule: &#x60;NIST Transition Timelines&#x60; or &#x60;CNSA 2.0&#x60;. Before PQC dataset 1.9.0 NIST&#39;s was &#x60;NIST IR 8547&#x60;, whose 2030 and 2035 dates NIST replaced on December 30, 2026. Not an enum. 
    * @return source
    */
   @javax.annotation.Nonnull
@@ -104,7 +104,7 @@ public class PQCDeadline {
   }
 
   /**
-   * Year after which the source deprecates the family; omitted when it sets none.
+   * Last year before the source deprecates the algorithm. Omitted when it sets none or deprecates it already.
    * @return deprecatedAfter
    */
   @javax.annotation.Nullable
@@ -123,7 +123,7 @@ public class PQCDeadline {
   }
 
   /**
-   * Year after which the source disallows the family; omitted when it sets none.
+   * Last year the source allows the algorithm for new use. Omitted when it sets none or disallows it already.
    * @return disallowedAfter
    */
   @javax.annotation.Nullable
@@ -142,7 +142,7 @@ public class PQCDeadline {
   }
 
   /**
-   * Year by which the source requires migrating off the family; omitted when it sets none.
+   * Year by which the source requires migrating off the algorithm; omitted when it sets none. NIST sets none; CNSA 2.0 does.
    * @return migrateBy
    */
   @javax.annotation.Nullable
